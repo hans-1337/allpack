@@ -1,7 +1,7 @@
 # The settings of allpack. allpack makes its own settings page from this file, and the
 # Settings of Rusty Desktop read it as well. Every setting has to be in here.
 command = "allpack"
-name = "allpack"
+name = "Allpack"
 icon = "modules"
 config = "allpack/config.toml"
 

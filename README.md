@@ -3,6 +3,8 @@
 One package manager for every Linux. Allpack finds the package managers that are
 on your system, searches all of them at the same time, and lets them do the work.
 
+![Searching for a browser](docs/allpack.png)
+
 ```
 curl -fsSL https://raw.githubusercontent.com/hans-1337/allpack/main/install.sh | sh
 ```
