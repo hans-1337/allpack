@@ -8,7 +8,7 @@ use std::{env, path::PathBuf, sync::OnceLock};
 use anyhow::{Context, Result};
 use serde_json::Value;
 
-use super::{Do, Package, Source, arrows, ids};
+use super::{Do, Package, Source, arrows, ids, only_with};
 use crate::run::{Step, ask, has};
 
 /// Which one the settings want, if both are there.
@@ -191,8 +191,7 @@ impl Source for Aur {
     }
     fn search(&self, text: &str) -> Result<Vec<Package>> {
         // It searches for one word, the others are looked for here.
-        let mut words = text.split_whitespace();
-        let first = words.next().unwrap_or(text);
+        let first = text.split_whitespace().next().unwrap_or(text);
         if first.chars().count() < 2 {
             return Ok(Vec::new());
         }
@@ -205,11 +204,7 @@ impl Source for Aur {
             &["-sS", "--max-time", "20", "--proto", "=https", &address],
         )?;
         let mut all = answers(&said.text)?;
-        let words: Vec<String> = words.map(str::to_lowercase).collect();
-        all.retain(|package| {
-            let text = format!("{} {}", package.name, package.about).to_lowercase();
-            words.iter().all(|word| text.contains(word))
-        });
+        only_with(&mut all, text);
         let known = self.installed().unwrap_or_default();
         for package in &mut all {
             let old = known.iter().find(|old| old.id == package.id);

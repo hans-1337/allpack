@@ -7,7 +7,7 @@ use std::{collections::HashMap, path::Path};
 
 use anyhow::Result;
 
-use super::{Do, Package, Source, ids, tabs};
+use super::{Do, Package, Source, ids, only_with, tabs};
 use crate::run::{Step, ask, has};
 
 fn rpms(source: &'static str) -> Result<Vec<Package>> {
@@ -67,13 +67,15 @@ impl Source for Dnf {
         crate::search::sort(&mut all, text);
         all.truncate(300);
         // The versions of the best ones.
-        let format = "%{name}\\t%{version}-%{release}\\n";
+        // Not all versions of dnf know the same signs for the end of a line.
+        let format = "%{name}|%{version}-%{release}|\\n";
         let mut args = vec!["-q", "repoquery", "--latest-limit=1", "--qf", format];
         args.extend(all.iter().take(60).map(|package| package.id.as_str()));
         if !all.is_empty()
             && let Ok(said) = ask(self.program(), &args)
         {
-            let versions = tabs(&said.text, "dnf", false).into_iter();
+            let text = said.text.replace("\\n", "\n").replace('|', "\t");
+            let versions = tabs(&text, "dnf", false).into_iter();
             let versions: HashMap<String, String> =
                 versions.map(|one| (one.id, one.version)).collect();
             for package in &mut all {
@@ -198,20 +200,24 @@ impl Source for Zypper {
         has("zypper") && has("rpm")
     }
     fn search(&self, text: &str) -> Result<Vec<Package>> {
-        let mut args = vec![
+        // It would find those with any of the words.
+        let first = text.split_whitespace().next().unwrap_or(text);
+        let common = [
             "-q",
             "--non-interactive",
             "--no-refresh",
             "search",
             "-t",
             "package",
-            "--match-all",
         ];
-        args.extend(
-            text.split_whitespace()
-                .filter(|word| !word.starts_with('-')),
-        );
-        let rows = table(&ask("zypper", &args)?.text);
+        let rows = table(&ask("zypper", &[&common[..], &["--", first]].concat())?.text);
+        // Either texts or versions, but never both. The newest one is first.
+        let mut versions: HashMap<String, String> = HashMap::new();
+        for mut row in table(&ask("zypper", &[&common[..], &["-s", "--", first]].concat())?.text) {
+            if let (Some(name), Some(version)) = (row.remove("Name"), row.remove("Version")) {
+                versions.entry(name).or_insert(version);
+            }
+        }
         let mut all: Vec<Package> = (rows.into_iter())
             .filter_map(|row| {
                 let name = row.get("Name")?;
@@ -226,8 +232,9 @@ impl Source for Zypper {
             .collect();
         add_installed(&mut all, "zypper")?;
         for package in &mut all {
-            package.version = package.installed.clone().unwrap_or_default();
+            package.version = versions.remove(&package.id).unwrap_or_default();
         }
+        only_with(&mut all, text);
         Ok(all)
     }
     fn installed(&self) -> Result<Vec<Package>> {

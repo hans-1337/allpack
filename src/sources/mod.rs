@@ -102,6 +102,15 @@ fn ids(packages: &[Package]) -> Vec<String> {
     ids.filter(|id| is_name(id)).collect()
 }
 
+/// Keeps those that have all words somewhere in their name or text.
+fn only_with(all: &mut Vec<Package>, text: &str) {
+    let words: Vec<String> = text.split_whitespace().map(str::to_lowercase).collect();
+    all.retain(|package| {
+        let text = format!("{} {}", package.id, package.about).to_lowercase();
+        words.iter().all(|word| text.contains(word))
+    });
+}
+
 /// Splits "name-1.2-r3" where the version starts: `parts` dashes from the end.
 fn split_version(text: &str, parts: usize) -> Option<(&str, &str)> {
     let (at, _) = text.rmatch_indices('-').nth(parts - 1)?;

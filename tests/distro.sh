@@ -18,7 +18,7 @@ allpack sources | grep "✓ $want"
 # The best answer is the first one, and it has a version.
 allpack -s "$want" search "$pick" > /tmp/found
 head -4 /tmp/found
-head -1 /tmp/found | grep "^$want/$pick [0-9v]" || [ "$want" = zypper ]
+head -1 /tmp/found | grep "^$want/$pick [0-9v]"
 allpack -s "$want" list | grep -c .
 allpack -s "$want" install -y "$pick"
 command -v "$pick"

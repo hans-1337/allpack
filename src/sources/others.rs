@@ -6,7 +6,7 @@ use std::collections::HashMap;
 
 use anyhow::Result;
 
-use super::{Do, Package, Source, ids, split_version};
+use super::{Do, Package, Source, ids, only_with, split_version};
 use crate::run::{Step, ask, has};
 
 pub struct Apk;
@@ -23,14 +23,9 @@ impl Source for Apk {
     }
     fn search(&self, text: &str) -> Result<Vec<Package>> {
         // It would find those with any of the words.
-        let mut words = text.split_whitespace().map(str::to_lowercase);
-        let first = words.next().unwrap_or_default();
-        let mut all = found_apk(&ask("apk", &["search", "-v", "-d", "--", &first])?.text);
-        let words: Vec<String> = words.collect();
-        all.retain(|package| {
-            let text = format!("{} {}", package.id, package.about).to_lowercase();
-            words.iter().all(|word| text.contains(word))
-        });
+        let first = text.split_whitespace().next().unwrap_or(text);
+        let mut all = found_apk(&ask("apk", &["search", "-v", "-d", "--", first])?.text);
+        only_with(&mut all, text);
         let known: HashMap<String, String> = self
             .installed()?
             .into_iter()
