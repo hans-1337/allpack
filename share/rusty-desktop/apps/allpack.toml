@@ -1,0 +1,159 @@
+# The settings of allpack. allpack makes its own settings page from this file, and the
+# Settings of Rusty Desktop read it as well. Every setting has to be in here.
+command = "allpack"
+name = "allpack"
+icon = "modules"
+config = "allpack/config.toml"
+
+[[pages]]
+name = ["Personalization", "Přizpůsobení"]
+
+[[pages.rows]]
+kind = "title"
+name = ["Colors", "Barvy"]
+
+[[pages.rows]]
+kind = "color"
+key = "look.accent"
+name = ["Accent color", "Barva zvýraznění"]
+default = ""
+
+[[pages.rows]]
+kind = "title"
+name = ["View", "Zobrazení"]
+
+[[pages.rows]]
+kind = "switch"
+key = "look.details"
+name = ["Details of the package on the side", "Podrobnosti o balíčku na straně"]
+default = true
+
+[[pages.rows]]
+kind = "choice"
+key = "look.language"
+name = ["Language", "Jazyk"]
+default = "auto"
+values = ["auto", "english", "czech"]
+labels = [["Like the desktop", "Podle plochy"], "English", "Čeština"]
+
+[[pages]]
+name = ["Sources", "Zdroje"]
+
+[[pages.rows]]
+kind = "text"
+name = ["Only those that are installed are used.", "Použijí se jen ty, které jsou nainstalované."]
+
+[[pages.rows]]
+kind = "title"
+name = ["Of the distribution", "Z distribuce"]
+
+[[pages.rows]]
+kind = "switch"
+key = "sources.pacman"
+name = ["pacman", "pacman"]
+default = true
+help = ["Arch Linux, Manjaro, EndeavourOS", "Arch Linux, Manjaro, EndeavourOS"]
+
+[[pages.rows]]
+kind = "switch"
+key = "sources.aur"
+name = ["AUR", "AUR"]
+default = true
+help = ["Arch Linux + paru / yay", "Arch Linux + paru / yay"]
+
+[[pages.rows]]
+kind = "switch"
+key = "sources.apt"
+name = ["apt", "apt"]
+default = true
+help = ["Debian, Ubuntu, Linux Mint", "Debian, Ubuntu, Linux Mint"]
+
+[[pages.rows]]
+kind = "switch"
+key = "sources.dnf"
+name = ["dnf", "dnf"]
+default = true
+help = ["Fedora, RHEL, Rocky Linux", "Fedora, RHEL, Rocky Linux"]
+
+[[pages.rows]]
+kind = "switch"
+key = "sources.zypper"
+name = ["zypper", "zypper"]
+default = true
+help = ["openSUSE", "openSUSE"]
+
+[[pages.rows]]
+kind = "switch"
+key = "sources.apk"
+name = ["apk", "apk"]
+default = true
+help = ["Alpine Linux", "Alpine Linux"]
+
+[[pages.rows]]
+kind = "switch"
+key = "sources.xbps"
+name = ["xbps", "xbps"]
+default = true
+help = ["Void Linux", "Void Linux"]
+
+[[pages.rows]]
+kind = "switch"
+key = "sources.portage"
+name = ["Portage", "Portage"]
+default = true
+help = ["Gentoo", "Gentoo"]
+
+[[pages.rows]]
+kind = "title"
+name = ["For all distributions", "Pro všechny distribuce"]
+
+[[pages.rows]]
+kind = "switch"
+key = "sources.flatpak"
+name = ["Flatpak", "Flatpak"]
+default = true
+help = ["Flathub", "Flathub"]
+
+[[pages.rows]]
+kind = "switch"
+key = "sources.snap"
+name = ["Snap", "Snap"]
+default = true
+help = ["Snap Store", "Snap Store"]
+
+[[pages.rows]]
+kind = "switch"
+key = "sources.brew"
+name = ["Homebrew", "Homebrew"]
+default = true
+help = ["brew.sh", "brew.sh"]
+
+[[pages.rows]]
+kind = "switch"
+key = "sources.nix"
+name = ["Nix", "Nix"]
+default = true
+help = ["nixpkgs", "nixpkgs"]
+
+[[pages]]
+name = ["Behavior", "Chování"]
+
+[[pages.rows]]
+kind = "switch"
+key = "search.live"
+name = ["Search while typing", "Hledat při psaní"]
+default = true
+
+[[pages.rows]]
+kind = "choice"
+key = "install.helper"
+name = ["For the AUR use", "Pro AUR použít"]
+default = "paru"
+values = ["paru", "yay"]
+labels = ["paru", "yay"]
+
+[[pages.rows]]
+kind = "switch"
+key = "update.clean"
+name = ["Remove unused packages after updates", "Po aktualizaci odstranit nepotřebné balíčky"]
+default = false

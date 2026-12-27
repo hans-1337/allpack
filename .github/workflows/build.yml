@@ -1,0 +1,73 @@
+name: Build
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { arch: x86_64, on: ubuntu-latest }
+          - { arch: aarch64, on: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.on }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add ${{ matrix.arch }}-unknown-linux-musl
+      - run: cargo test --locked
+      # Without any library of the system, so that it runs everywhere.
+      - run: cargo build --release --locked --target ${{ matrix.arch }}-unknown-linux-musl
+      - run: |
+          mkdir -p out/bin out/share/licenses/allpack
+          cp target/*-musl/release/allpack out/bin/
+          cp -r share out/
+          cp LICENSE out/share/licenses/allpack/
+          tar -czf allpack-${{ matrix.arch }}.tar.gz -C out bin share
+      - uses: actions/upload-artifact@v4
+        with:
+          name: allpack-${{ matrix.arch }}
+          path: allpack-${{ matrix.arch }}.tar.gz
+
+  try:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: "archlinux:latest", source: pacman }
+          - { image: "debian:stable", source: apt }
+          - { image: "ubuntu:latest", source: apt }
+          - { image: "fedora:latest", source: dnf }
+          - { image: "rockylinux/rockylinux:9", source: dnf }
+          - { image: "opensuse/tumbleweed", source: zypper }
+          - { image: "alpine:latest", source: apk }
+          - { image: "ghcr.io/void-linux/void-glibc-full:latest", source: xbps }
+    name: try ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: allpack-x86_64
+      - run: |
+          tar -xzf allpack-x86_64.tar.gz bin/allpack
+          docker run --rm -v "$PWD/bin/allpack:/usr/bin/allpack:ro" -v "$PWD/tests:/tests:ro" \
+            ${{ matrix.image }} sh /tests/distro.sh ${{ matrix.source }}
+
+  release:
+    needs: [build, try]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - run: |
+          sha256sum allpack-*.tar.gz > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes \
+            allpack-*.tar.gz SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,22 @@
+[package]
+name = "allpack"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+description = "One package manager for every Linux: finds and uses the ones you have"
+repository = "https://github.com/hans-1337/allpack"
+
+[dependencies]
+anyhow = "1"
+ratatui = { version = "0.29", default-features = false, features = ["crossterm"] }
+serde_json = "1"
+signal-hook = "0.3"
+toml = "1"
+unicode-width = "0.2"
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

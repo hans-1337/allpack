@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Allpack
+GenericName=Package manager
+GenericName[cs]=Správce balíčků
+Comment=Find, install and update packages from everywhere
+Comment[cs]=Hledání, instalace a aktualizace balíčků odkudkoli
+Exec=allpack
+Icon=allpack
+Terminal=true
+Categories=System;PackageManager;
+Keywords=packages;install;update;software;apps;balíčky;instalace;aktualizace;
